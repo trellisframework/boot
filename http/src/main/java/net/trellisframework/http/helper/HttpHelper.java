@@ -179,7 +179,7 @@ public class HttpHelper {
                 return response;
             }
             E errorMessage = parseErrorMessage(response.errorBody(), defaultError);
-            throw new HttpException(new HttpErrorMessage(HttpStatus.valueOf(response.code()), errorMessage.getError()));
+            throw new HttpException(HttpErrorMessage.received(HttpStatus.valueOf(response.code()), errorMessage.getError()));
         } catch (IOException e) {
             Logger.error("CallWebServiceError", e.getMessage(), e);
             throw new ServiceUnavailableException(Messages.SERVICE_UNAVAILABLE);

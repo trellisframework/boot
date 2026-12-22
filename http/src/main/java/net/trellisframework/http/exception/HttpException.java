@@ -22,7 +22,7 @@ public class HttpException extends retrofit2.HttpException {
     private final HttpErrorMessage errorMessage;
 
     public HttpException(MessageHandler message, HttpStatus httpStatus) {
-        this(new HttpErrorMessage(Optional.ofNullable(httpStatus).orElse(HttpStatus.INTERNAL_SERVER_ERROR), message.getMessage(), message.getCode()));
+        this(written(httpStatus, message.getMessage(), message.getCode()));
     }
 
     public HttpException(String message, HttpStatus httpStatus) {
@@ -30,7 +30,7 @@ public class HttpException extends retrofit2.HttpException {
     }
 
     public HttpException(Error error, HttpStatus httpStatus) {
-        this(new HttpErrorMessage(Optional.ofNullable(httpStatus).orElse(HttpStatus.INTERNAL_SERVER_ERROR), error.getMessage(), error.getCode()));
+        this(written(httpStatus, error.getMessage(), error.getCode()));
     }
 
     public HttpException(String message, Integer status, HttpStatus httpStatus) {
@@ -51,6 +51,12 @@ public class HttpException extends retrofit2.HttpException {
                                 .message(Optional.ofNullable(error).map(HttpErrorMessage::getError).orElse(StringUtils.EMPTY))
                                 .build()));
         this.errorMessage = error;
+    }
+
+    private static HttpErrorMessage written(HttpStatus httpStatus, String message, Integer code) {
+        HttpErrorMessage result = new HttpErrorMessage(Optional.ofNullable(httpStatus).orElse(HttpStatus.INTERNAL_SERVER_ERROR), message, code);
+        result.setError(Optional.ofNullable(message).orElse(StringUtils.EMPTY));
+        return result;
     }
 
     public void setPath(String path) {
